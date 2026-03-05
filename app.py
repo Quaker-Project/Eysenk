@@ -1,8 +1,6 @@
 import streamlit as st
 import random
 import time
-import pandas as pd
-import os
 
 st.set_page_config(page_title="Experimento de decisión", layout="centered")
 
@@ -12,8 +10,6 @@ PUNTOS_A = 1
 PUNTOS_B = 15
 PROB_CASTIGO = 0.31
 CASTIGOS_POSIBLES = [-5, -10, -15]
-
-ARCHIVO_RESULTADOS = "resultados_experimento.xlsx"
 
 # Estado del jugador
 if "points" not in st.session_state:
@@ -27,9 +23,6 @@ if "risk_count" not in st.session_state:
 
 if "safe_count" not in st.session_state:
     st.session_state.safe_count = 0
-
-if "guardado" not in st.session_state:
-    st.session_state.guardado = False
 
 st.title("Experimento de decisión")
 
@@ -110,35 +103,8 @@ else:
     st.write("### Ranking de persistencia en el riesgo")
 
     porcentaje_riesgo = st.session_state.risk_count / MAX_DECISIONS
+
     st.progress(porcentaje_riesgo)
-
-    # GUARDAR RESULTADOS SOLO UNA VEZ
-    if not st.session_state.guardado and name != "":
-
-        nuevo_registro = pd.DataFrame([{
-            "Nombre": name,
-            "Puntos": st.session_state.points,
-            "Decisiones_A": st.session_state.safe_count,
-            "Decisiones_B": st.session_state.risk_count,
-            "Impulsividad": impulsividad,
-            "Busqueda_emociones": emociones,
-            "Aburrimiento": aburrimiento
-        }])
-
-        if os.path.exists(ARCHIVO_RESULTADOS):
-
-            df_existente = pd.read_excel(ARCHIVO_RESULTADOS)
-            df_total = pd.concat([df_existente, nuevo_registro], ignore_index=True)
-
-        else:
-
-            df_total = nuevo_registro
-
-        df_total.to_excel(ARCHIVO_RESULTADOS, index=False)
-
-        st.session_state.guardado = True
-
-        st.success("Resultado guardado correctamente")
 
 st.write("---")
 st.caption("Tienes un número limitado de decisiones. Elige bien.")
